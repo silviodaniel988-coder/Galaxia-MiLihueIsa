@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1000 razones por las que te amo</title>
+<meta name="claude:search" content="Una galaxia espiral interactiva de mil estrellas: cada estrella guarda una razón de amor. Se toca una estrella o el botón para descubrir razones numeradas, que quedan doradas y cuentan el progreso. Al tocar el sol central explota como una supernova y se entra a un viaje donde las razones vuelan hacia la pantalla. Fondo espacial oscuro con nebulosas rosas y celestes y estrellas fugaces. Es un regalo romántico tipo carta de amor o '1000 razones por las que te amo'.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno, íntimo, maravillado
+   IDEA: un mapa estelar regalado — una galaxia donde cada estrella es una razón
+   PICTURE: galaxia espiral de 1000 estrellas que gira lento, a pantalla completa
+   COLOUR and TYPE: noche #05031a, nebulosa rosa #ff5fa2, celeste #6fd3ff, dorado #ffd27a; Cormorant Garamond + Outfit
+   LAYOUT: galaxia de fondo total, título arriba, carta flotante abajo */
+:root{color-scheme:dark;--bg:#05031a;--ink:#f3eefe;--soft:#b9b0d8;--pink:#ff5fa2;--cyan:#6fd3ff;--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
+header{position:fixed;top:0;left:0;right:0;padding:max(18px,env(safe-area-inset-top)) 20px 0;text-align:center;pointer-events:none}
+h1{font:500 clamp(30px,6.4vw,52px)/1.05 "Cormorant Garamond",serif;margin:0;text-wrap:balance;text-shadow:0 0 24px rgba(255,95,162,.45)}
+h1 em{font-style:italic;color:var(--gold)}
+.sub{margin:8px 0 0;color:var(--soft);font-size:15px}
+.sub b{color:var(--ink);font-weight:600}
+</style>
+<canvas id="sky" aria-label="Galaxia de mil estrellas; tocá una para leer una razón"></canvas>
+<header>
+  <h1><em>1000</em> razones por las que te amo</h1>
+  <p class="sub">para <b id="para">Lihué</b> · descubriste <b id="cnt">0</b> de 1000</p>
+</header>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;padding:0 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+.card{pointer-events:auto;width:min(520px,100%);padding:22px 22px 18px;border-radius:22px;background:rgba(20,12,52,.62);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(255,95,162,.18);opacity:0;transform:translateY(18px) scale(.98);transition:opacity .45s,transform .45s;visibility:hidden}
+.card.on{opacity:1;transform:none;visibility:visible}
+.num{font-size:13px;color:var(--gold);letter-spacing:.02em;margin:0 0 6px}
+.txt{font:500 clamp(22px,5vw,28px)/1.25 "Cormorant Garamond",serif;margin:0;text-wrap:pretty}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button{font:600 15px Outfit,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.main{background:linear-gradient(135deg,var(--pink),#b24bff);border:0;box-shadow:0 6px 24px rgba(255,95,162,.45)}
+.hint{pointer-events:auto;color:var(--soft);font-size:14px;margin:0;text-align:center}
+</style>
+<div class="dock">
+  <div class="card" id="card" role="dialog" aria-live="polite">
+    <p class="num" id="num"></p>
+    <p class="txt" id="txt"></p>
+    <div class="row">
+      <button class="main" id="next">Otra razón ✦</button>
+      <button id="close">Seguir mirando</button>
+    </div>
+  </div>
+  <div class="row" id="acts" style="justify-content:center;margin:0;pointer-events:auto">
+    <button class="main" id="start">Descubrir una razón ✦</button>
+    <button id="sun">Tocar el sol ☀</button>
+  </div>
+  <p class="hint" id="hint">tocá una estrella, o tocá el sol para ver qué hay adentro</p>
+</div>
+
+<script>
+{
+/* ---------- razones ---------- */
+const H=["Porque tu sonrisa es lo más hermoso que vi en mi vida","Porque tus ojitos chinos cuando te reís me derriten","Porque tus ojos oscuros tienen más universo que el cielo de noche","Porque tu pelo oscuro y lacio es mi noche favorita","Porque me encanta acomodarte el pelo","Porque tus labios son mi perdición","Porque cada beso tuyo es un pequeño big bang","Porque me encanta cómo te vestís","Porque siempre estás linda, te pongas lo que te pongas","Porque tu estilo es solo tuyo","Porque olés a algodón limpio y a casa","Porque tu perfume de flores se me queda en la ropa y no lo quiero lavar","Porque reconocería tu olor en cualquier rincón del universo","Porque abrazarte y sentir tu perfume me da paz","Porque me das una paz que no encontré en ningún otro lugar","Porque sos la compañera que siempre soñé","Porque sos mi compañera de vida y de aventuras","Porque la calma, para mí, tiene nombre: Lihué","Porque Lihué es el nombre más lindo que existe","Porque tus ojitos se achinan cuando estás feliz, y yo me pongo feliz también","Porque sos hermosa por fuera y todavía más por dentro","Porque tu sonrisa podría encender una estrella apagada","Porque tus labios tienen el mejor sabor del mundo","Porque me mirás con esos ojos oscuros y me olvido de todo","Porque sos mi persona tranquila en un mundo ruidoso","Porque estar con vos es como respirar hondo","Porque sos compañera en las buenas y en las malas","Porque me acompañás sin pedir nada a cambio","Porque tu pelo brilla como una galaxia oscura","Porque el olor a flores ahora me hace pensar en vos","Porque cualquier cosa que huela a algodón me recuerda a vos","Porque te vestís como si cada día fuera especial","Porque sos mi Lihué, la única","Porque tu boca y tu sonrisa son mi lugar favorito del mapa","Porque me encanta verte arreglarte","Porque sos linda hasta recién levantada","Porque tu paz se contagia","Porque a tu lado todo está en su lugar","Porque sos la compañera perfecta para recorrer el universo","Porque te miro y pienso: qué suerte tengo",
+"Porque sos mi persona favorita en todo el universo","Porque con vos hasta lo más simple se vuelve especial","Porque me hacés reír cuando más lo necesito","Porque me entendés sin que tenga que explicarte","Porque sos mi lugar seguro","Porque me elegís todos los días","Porque contigo el tiempo vuela","Porque me cuidás sin que te lo pida","Porque creés en mí incluso cuando yo no","Porque sos lo primero en lo que pienso al despertar","Porque sos lo último en lo que pienso antes de dormir","Porque cualquier plan es lindo si es con vos","Porque me enseñaste a ver las cosas de otra forma","Porque tus abrazos arreglan todo","Porque me aceptás tal como soy","Porque sos mi mejor amiga y mi amor a la vez","Porque te acordás de los detalles chiquitos","Porque me hacés sentir que valgo la pena","Porque contigo no tengo que fingir nada","Porque hacés que la distancia se sienta corta","Porque cada charla con vos es un viaje","Porque me bancás en mis días malos","Porque festejás mis logros como si fueran tuyos","Porque me hacés querer ser mejor","Porque sos valiente aunque tengas miedo","Porque tu risa es mi sonido favorito","Porque cuando me mirás me siento en casa","Porque hasta tus mañas me parecen tiernas","Porque me hacés sentir que todo va a estar bien","Porque sos mi casualidad más linda","Porque de todas las galaxias, coincidimos en la misma","Porque sos mi estrella fija cuando todo gira","Porque cada día descubro algo nuevo de vos","Porque me regalaste recuerdos que no cambio por nada","Porque contigo aprendí lo que es querer de verdad","Porque sos paz y aventura al mismo tiempo","Porque me escuchás aunque hable de cualquier cosa","Porque me mandás mensajes que me alegran el día","Porque tenés el corazón más noble que conozco","Porque me hacés sentir que nunca estoy solo","Porque sos hogar en cualquier lugar del mundo","Porque me dejás ser yo","Porque los silencios con vos también son lindos","Porque me hacés sentir que el futuro es emocionante","Porque sos mi sí más seguro","Porque te quiero hasta en los días en que me hacés enojar","Porque ningún telescopio encontró algo tan lindo como vos","Porque me hacés sentir que tengo un equipo","Porque me enseñás cosas sin darte cuenta","Porque sos la mejor parte de mi historia","Porque compartís tu comida conmigo (a veces)","Porque me prestás tu hombro sin preguntar","Porque tu nombre me suena a canción","Porque contigo los domingos tienen sentido","Porque cada despedida me deja ganas de volver a verte","Porque sos mi pensamiento feliz","Porque me hacés sentir querido de verdad","Porque nunca me cansaría de hablar con vos","Porque sos mi casa, aunque estemos lejos","Porque me hiciste creer en el amor otra vez","Porque me hacés cosquillas en el alma","Porque te quiero en todas tus versiones","Porque con vos cualquier viaje es el mejor viaje","Porque sos mi plan favorito","Porque me perdonás mis errores","Porque me ayudás a crecer","Porque sabés exactamente qué decirme","Porque cuando no sabés qué decir, me abrazás","Porque sos auténtica de pies a cabeza","Porque iluminás cualquier lugar al que entrás","Porque sos la respuesta a muchas cosas que pedí","Porque me hacés sentir que soy suficiente","Porque tu felicidad me importa como la mía","Porque contigo el mundo da menos miedo","Porque te sigo eligiendo, una y otra vez","Porque sos mi big bang personal","Porque mi universo empezó a tener sentido cuando llegaste","Porque si fueras una estrella, serías la más brillante","Porque la Vía Láctea no alcanza para todo lo que te quiero","Porque mil razones me quedan cortas"];
+const S=["tu sonrisa","tu risa","tu mirada","tu voz","tu forma de abrazarme","tu manera de decir mi nombre","tu paciencia","tu ternura","tu locura linda","tu forma de ver el mundo","tu curiosidad","tu valentía","tu calma","tu sentido del humor","tu forma de cuidarme","tu energía","tu abrazo de buenos días","tu forma de bailar","tu manera de escucharme","tu intuición","tu honestidad","tu cabeza brillante","tu corazón","tu modo de ser","tu presencia","tu alegría","tu dulzura","tu mano en la mía","tu forma de reírte de mis chistes malos","tu voz medio dormida","tu manera de soñar","tu fuerza","tu nobleza","tu sinceridad","tu cara cuando estás feliz","tu cara cuando te concentrás","tu forma de enojarte (que igual me encanta)","tu forma de pensar","tu compañía","tu manera de mirarme","tu pelo oscuro y lacio","tu perfume a algodón","tu olor a flores","tu forma de vestirte","tu boca","tu mirada oscura","tu forma de ser compañera"];
+const P=["me ilumina más que cualquier estrella","me cambia el día","me hace sentir en casa","me da paz","es mi lugar favorito del universo","me hace mejor persona","me desarma por completo","me tiene en órbita","brilla más que una supernova","me salva los días grises","hace que todo valga la pena","me sorprende cada día","es mi constelación favorita","me acelera el corazón","me calma como nada","me inspira","vale más que todas las galaxias juntas","me hace sonreír sin darme cuenta","es mi fuerza de gravedad","me recuerda la suerte que tengo","me enamora otra vez","me hace sentir invencible","me llena el alma","me hace querer quedarme para siempre","es lo primero que extraño cuando no estás"];
+let seed=20261210;const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+const combos=[];S.forEach(s=>P.forEach(p=>combos.push("Porque "+s+" "+p)));
+for(let i=combos.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[combos[i],combos[j]]=[combos[j],combos[i]]}
+const R=[];let ci=0,hk=0;
+for(let i=0;i<1000;i++)R.push(i===999?H[H.length-1]:(i%8===0&&hk<H.length-1)?H[hk++]:combos[ci++]);
+
+/* ---------- nombre (#Nombre en el link) ---------- */
+const para=document.getElementById('para');
+const nm=()=>{let h='';try{h=decodeURIComponent(location.hash.slice(1)).replace(/[-_]/g,' ').trim()}catch(e){}para.textContent=h||'Lihué'};
+nm();addEventListener('hashchange',nm);
+
+/* ---------- progreso ---------- */
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('razones-vistas')||'[]'))}catch(e){}
+const cnt=document.getElementById('cnt');
+const save=()=>{cnt.textContent=seen.size;try{localStorage.setItem('razones-vistas',JSON.stringify([...seen]))}catch(e){}};
+cnt.textContent=seen.size;
+
+/* ---------- galaxia ---------- */
+const cv=document.getElementById('sky'),cx=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W=0,Hh=0,dpr=1;
+const resize=()=>{dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};
+resize();addEventListener('resize',resize);
+const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const stars=[];
+for(let i=0;i<1000;i++){const arm=i%3,r=.07+Math.pow(rnd(),.75)*.93;
+  stars.push({r,a:arm*2.0944+r*3.4+gauss()*.28*(1.1-r*.5),dr:gauss()*.03,s:.8+rnd()*1.5,tw:rnd()*6.28,hue:rnd(),wx:0,wy:0,x:0,y:0})}
+const dust=Array.from({length:260},()=>({x:rnd(),y:rnd(),s:rnd()*1.1+.2,tw:rnd()*6.28}));
+const col=st=>st.hue<.45?'255,255,255':st.hue<.75?'150,215,255':'255,170,210';
+const glow=(x,y,r,c,o)=>{if(r<=0)return;const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${o})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.fillRect(x-r,y-r,r*2,r*2)};
+
+let mode='galaxy',boomT=0,flashed=false,flash=0,rot=0,last=performance.now(),focus=-1,pulse=0,shoot=null;
+let camX=0,camY=0,zoom=1,sunX=0,sunY=0,sunR=40;
+
+/* ---------- interior: viaje por adentro de las razones ---------- */
+const streaks=Array.from({length:240},()=>({x:rnd()*2-1,y:rnd()*2-1,z:rnd()}));
+const fly=[];let flyNext=0,ang=0;
+const wrap=t=>{const w=t.split(' '),L=[];let l='';for(const x of w){if((l+' '+x).trim().length>22&&l){L.push(l);l=x}else l=(l+' '+x).trim()}L.push(l);return L};
+function newFly(z){let i=flyNext%1000,n=0;while(seen.has(i)&&n<1000){i=(i+1)%1000;n++}flyNext=i+1;
+  ang+=2.39996;const r=.5+rnd()*.4;return{i,x:Math.cos(ang)*r,y:Math.sin(ang)*r,z,lines:wrap(R[i]),box:null}}
+function resetFly(){fly.length=0;flyNext=Math.floor(rnd()*1000);for(let k=0;k<6;k++)fly.push(newFly(.4+k*.2))}
+
+function drawGalaxy(now,dt){
+  const c0=W/2,c1=Hh*.53,RR=Math.min(W,Hh*1.25)*.47,tilt=.62,k=Math.min(1,dt*.004);
+  let tz=1,tx=0,ty=0;
+  if(focus>=0&&mode==='galaxy'){tz=2.6;tx=stars[focus].wx;ty=stars[focus].wy}
+  zoom+=(tz-zoom)*k;camX+=(tx-camX)*k;camY+=(ty-camY)*k;
+  const P=(x,y)=>[c0+(x-camX)*zoom,c1+(y-camY)*zoom];
+  let blast=1,coreR=RR*.2,ring=0,ringA=0,hot=0;
+  if(mode==='boom'){boomT+=dt;const p=boomT/2800;
+    const g=Math.min(1,p/.45);coreR=RR*(.2+g*g*.7)*(1+.04*Math.sin(now*.05)*g);hot=g;
+    if(p>=.45){if(!flashed){flash=1;flashed=true}const q=p-.45;blast=1+q*q*14;coreR*=Math.max(0,1-q*3);ring=q*Math.max(W,Hh)*2.4;ringA=Math.max(0,1-q*1.9)}
+    if(p>=1){mode='inside';resetFly();setUI()}}
+  // nebulosas
+  const[n1x,n1y]=P(-RR*.55,-RR*.3),[n2x,n2y]=P(RR*.6,RR*.25);
+  glow(n1x,n1y,RR*1.1*zoom,'255,95,162',.16);glow(n2x,n2y,RR*zoom,'111,211,255',.13);
+  for(const d of dust){cx.fillStyle=`rgba(255,255,255,${.35+.35*Math.sin(now*.0012+d.tw)})`;cx.fillRect(d.x*W,d.y*Hh,d.s,d.s)}
+  // sol
+  [sunX,sunY]=P(0,0);sunR=Math.max(34,coreR*zoom*.7);
+  glow(sunX,sunY,coreR*zoom*2.8,hot?'255,140,90':'255,210,122',.22+hot*.35);
+  const g=cx.createRadialGradient(sunX,sunY,0,sunX,sunY,coreR*zoom);
+  g.addColorStop(0,'rgba(255,248,235,1)');g.addColorStop(.35,`rgba(255,${200-hot*70},${150-hot*80},${.45+hot*.5})`);g.addColorStop(1,'rgba(255,160,120,0)');
+  cx.fillStyle=g;cx.beginPath();cx.ellipse(sunX,sunY,coreR*zoom,coreR*zoom*(tilt+hot*(1-tilt)),0,0,6.29);cx.fill();
+  if(mode==='galaxy'&&focus<0){const pr=1+.06*Math.sin(now*.003);cx.strokeStyle='rgba(255,226,163,.35)';cx.lineWidth=1;cx.beginPath();cx.arc(sunX,sunY,sunR*pr,0,6.29);cx.stroke()}
+  // estrellas-razón
+  const zs=Math.sqrt(zoom);
+  for(let i=0;i<1000;i++){const st=stars[i],ang=st.a+rot,rr=(st.r+st.dr)*RR*blast;
+    st.wx=Math.cos(ang)*rr;st.wy=Math.sin(ang)*rr*tilt;[st.x,st.y]=P(st.wx,st.wy);
+    if(st.x<-20||st.x>W+20||st.y<-20||st.y>Hh+20)continue;
+    const tw=.6+.4*Math.sin(now*.002+st.tw);
+    if(seen.has(i)){glow(st.x,st.y,st.s*3.4*zs,'255,210,122',.35*tw);cx.fillStyle='#ffe2a3';cx.beginPath();cx.arc(st.x,st.y,st.s*1.15*zs,0,6.29);cx.fill()}
+    else{cx.fillStyle=`rgba(${col(st)},${.45+.5*tw})`;cx.beginPath();cx.arc(st.x,st.y,st.s*.8*zs,0,6.29);cx.fill()}}
+  if(focus>=0&&mode==='galaxy'){const st=stars[focus];pulse+=dt*.003;const m=(pulse*14)%26;
+    glow(st.x,st.y,40,'255,226,163',.35);
+    cx.strokeStyle=`rgba(255,226,163,${1-m/26})`;cx.lineWidth=1.5;cx.beginPath();cx.arc(st.x,st.y,10+m,0,6.29);cx.stroke();
+    cx.fillStyle='#fff';cx.beginPath();cx.arc(st.x,st.y,3.2,0,6.29);cx.fill()}
+  if(ring>0){cx.strokeStyle=`rgba(255,220,190,${ringA})`;cx.lineWidth=10*ringA+1;cx.beginPath();cx.ellipse(sunX,sunY,ring,ring*.8,0,0,6.29);cx.stroke();
+    cx.strokeStyle=`rgba(255,95,162,${ringA*.6})`;cx.lineWidth=4;cx.beginPath();cx.ellipse(sunX,sunY,ring*.82,ring*.66,0,0,6.29);cx.stroke()}
+}
+
+function drawInside(now,dt){
+  const c0=W/2,c1=Hh*.5,F=Math.min(W,Hh)*.55;
+  const sp=(card.classList.contains('on')?.00003:.00016)*(calm?.4:1);
+  glow(c0+Math.sin(now*.0002)*W*.2,c1-Hh*.15,Math.max(W,Hh)*.7,'255,95,162',.18);
+  glow(c0-Math.cos(now*.00017)*W*.25,c1+Hh*.2,Math.max(W,Hh)*.6,'111,211,255',.14);
+  glow(c0,c1,Math.min(W,Hh)*.18,'255,226,163',.5);
+  // estelas
+  for(const s of streaks){const z0=s.z;s.z-=sp*dt*1.8;if(s.z<=.03){s.z=1;s.x=rnd()*2-1;s.y=rnd()*2-1;continue}
+    const x1=c0+s.x/z0*F*.5,y1=c1+s.y/z0*F*.5,x2=c0+s.x/s.z*F*.5,y2=c1+s.y/s.z*F*.5;
+    cx.strokeStyle=`rgba(255,255,255,${(1-s.z)*.8})`;cx.lineWidth=(1-s.z)*1.8;cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x2+(x2-x1)*2,y2+(y2-y1)*2);cx.stroke()}
+  // razones que vienen hacia vos
+  for(const f of fly){f.z-=sp*dt;if(f.z<.2)Object.assign(f,newFly(f.z+1.2))}
+  fly.sort((a,b)=>b.z-a.z);
+  cx.textAlign='center';cx.textBaseline='middle';
+  for(const f of fly){const fs=Math.min(38,Math.max(12,11/f.z)),a=f.z>1.1?Math.max(0,(1.4-f.z)/.3):f.z<.45?Math.max(0,(f.z-.2)/.25):1;
+    const x=c0+f.x/f.z*W*.2,y=c1+f.y/f.z*Hh*.15;
+    cx.font=`500 ${fs}px "Cormorant Garamond",serif`;
+    const gold=seen.has(f.i),lh=fs*1.12,h=f.lines.length*lh;let w=0;
+    cx.shadowColor=gold?'rgba(255,210,122,.9)':'rgba(255,95,162,.9)';cx.shadowBlur=fs*.6;
+    cx.fillStyle=gold?`rgba(255,226,163,${a})`:`rgba(255,255,255,${a})`;
+    f.lines.forEach((l,j)=>{cx.fillText(l,x,y-h/2+lh*(j+.5));w=Math.max(w,cx.measureText(l).width)});
+    cx.shadowBlur=0;
+    cx.font=`600 ${Math.max(9,fs*.38)}px Outfit,sans-serif`;cx.fillStyle=`rgba(255,210,122,${a*.85})`;cx.fillText('#'+(f.i+1),x,y-h/2-fs*.45);
+    f.box=a>.3?[x-w/2-8,y-h/2-fs*.7,w+16,h+fs*.9]:null}
+}
+
+function frame(now){
+  const dt=Math.min(now-last,50);last=now;if(!calm&&mode==='galaxy')rot+=dt*.000035;
+  cx.fillStyle='#05031a';cx.fillRect(0,0,W,Hh);
+  if(mode==='inside')drawInside(now,dt);else drawGalaxy(now,dt);
+  if(!calm&&mode==='galaxy'&&!shoot&&rnd()<.004)shoot={x:rnd()*W,y:rnd()*Hh*.5,t:0};
+  if(shoot){shoot.t+=dt;const p=shoot.t/900,x=shoot.x+p*260,y=shoot.y+p*120;
+    const sg=cx.createLinearGradient(x-90,y-42,x,y);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(1,`rgba(255,255,255,${.9*(1-p)})`);
+    cx.strokeStyle=sg;cx.lineWidth=1.6;cx.beginPath();cx.moveTo(x-90,y-42);cx.lineTo(x,y);cx.stroke();if(p>=1)shoot=null}
+  if(flash>0){cx.fillStyle=`rgba(255,250,240,${Math.min(1,flash)})`;cx.fillRect(0,0,W,Hh);flash-=dt/1100}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- interacción ---------- */
+const card=document.getElementById('card'),num=document.getElementById('num'),txt=document.getElementById('txt'),
+      start=document.getElementById('start'),sun=document.getElementById('sun'),acts=document.getElementById('acts'),hint=document.getElementById('hint');
+function setUI(){const open=card.classList.contains('on');acts.style.display=open||mode==='boom'?'none':'flex';hint.hidden=open||mode==='boom';
+  sun.textContent=mode==='inside'?'Volver a la galaxia':'Tocar el sol ☀';
+  start.textContent=mode==='inside'?'Abrir una razón ✦':'Descubrir una razón ✦';
+  hint.textContent=mode==='inside'?'estás adentro: tocá cualquier razón que pase volando':'tocá una estrella, o tocá el sol para ver qué hay adentro'}
+function show(i){focus=i;pulse=0;seen.add(i);save();
+  num.textContent=`Razón #${i+1} de 1000`;txt.textContent=R[i];
+  card.classList.remove('on');void card.offsetWidth;card.classList.add('on');setUI()}
+function pick(){const free=[];for(let i=0;i<1000;i++)if(!seen.has(i))free.push(i);
+  if(!free.length){num.textContent='1000 de 1000';txt.textContent='Las descubriste todas. Y aun así me faltan razones. ✦';card.classList.add('on');setUI();return}
+  show(free[Math.floor(Math.random()*free.length)])}
+function hide(){card.classList.remove('on');focus=-1;setUI()}
+function boom(){if(mode!=='galaxy')return;hide();mode='boom';boomT=0;flashed=false;setUI()}
+function toGalaxy(){hide();mode='galaxy';zoom=.35;camX=camY=0;setUI()}
+start.addEventListener('click',pick);
+sun.addEventListener('click',()=>mode==='inside'?toGalaxy():boom());
+document.getElementById('next').addEventListener('click',pick);
+document.getElementById('close').addEventListener('click',hide);
+cv.addEventListener('click',e=>{const X=e.clientX,Y=e.clientY;
+  if(mode==='inside'){for(let j=fly.length-1;j>=0;j--){const b=fly[j].box;if(b&&X>b[0]&&X<b[0]+b[2]&&Y>b[1]&&Y<b[1]+b[3]){show(fly[j].i);return}}return}
+  if(mode!=='galaxy')return;
+  if(focus<0&&Math.hypot(X-sunX,Y-sunY)<sunR*.75){boom();return}
+  let best=-1,bd=26*26;
+  for(let i=0;i<1000;i++){const dx=stars[i].x-X,dy=stars[i].y-Y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}
+  if(best>=0)show(best);else if(focus>=0)hide()});
+addEventListener('keydown',e=>{if(e.key==='Escape')hide();if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();pick()}});
+setUI();
+}
+</script>
+</body>
+</html>
